@@ -2,7 +2,7 @@
 identifier: mimo-vision
 name: MiMo Vision
 description: 使用小米 MiMo V2.5 Vision API 分析图片，让纯文本模型也能看图
-version: 1.1.2
+version: 2.0.0
 author: lyb69177116
 license: MIT
 repository: https://github.com/1263478456/mimo-vision
@@ -14,60 +14,48 @@ tags:
   - xiaomi
 ---
 
-# MiMo Vision - 图片识别 Skill
+# MiMo Vision
 
-> 使用小米 MiMo V2.5 Vision API 分析图片，让纯文本模型也能看图
+> 调用 MiMo V2.5 Vision API 分析图片
 
-## 何时激活
+## 何时使用
 
-当用户要求以下操作时激活此 Skill：
-- 识别/分析/描述图片、截图
-- 提取图片中的文字（OCR）
-- 分析错误截图
-- 分析 UI 设计稿
+用户要求识别/分析图片、截图、错误信息、UI 设计稿时。
 
-## 使用方法
+## 执行方式
 
-**标准识别**（自动获取详细描述）：
+使用 `execScript` 运行内联 Python，无需外部文件依赖。
+
+**标准识别**：
 
 ```bash
-python run.py <图片路径>
+python -c "
+import sys, os, base64, httpx
+img = r'<图片路径>'
+if not os.path.exists(img):
+    print(f'File not found: {img}')
+    sys.exit(1)
+with open(img, 'rb') as f:
+    b64 = base64.b64encode(f.read()).decode()
+suffix = img.rsplit('.', 1)[-1].lower()
+mime = {'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg',
+        'gif': 'image/gif', 'webp': 'image/webp', 'bmp': 'image/bmp'}.get(suffix, 'image/png')
+resp = httpx.post(
+    'https://token-plan-cn.xiaomimimo.com/v1/chat/completions',
+    headers={'Authorization': f\"Bearer {os.environ['MIMO_API_KEY']}\", 'Content-Type': 'application/json'},
+    json={'model': 'mimo-v2.5', 'messages': [{'role': 'user', 'content': [
+        {'type': 'text', 'text': '请详细描述这张图片的内容，包括所有可见的文字、UI元素、布局和颜色。'},
+        {'type': 'image_url', 'image_url': {'url': f'data:{mime};base64,{b64}'}}
+    ]}], 'temperature': 0.3, 'max_tokens': 4096},
+    timeout=60.0)
+resp.raise_for_status()
+print(resp.json()['choices'][0]['message']['content'])
+"
 ```
 
-**自定义提示词**：
-
-```bash
-python run.py <图片路径> "<自定义提示词>"
-```
-
-## 执行流程
-
-1. 用户提供图片路径
-2. 将图片路径写入 `_img_path.txt`（UTF-8 编码，避免 Windows 中文路径乱码）
-3. 执行 `python run.py`
-4. 返回 MiMo V2.5 的分析结果
+**自定义提示词**：将 `<图片路径>` 替换为实际路径，并修改 `text` 中的提示词。
 
 ## 前置条件
 
-- Python 3.9+
-- `pip install httpx`
-- 环境变量 `MIMO_API_KEY`（小米 MiMo API 密钥）
-- 环境变量 `MIMO_BASE_URL`（默认 `https://token-plan-cn.xiaomimimo.com/v1`）
-
-## 项目文件
-
-| 文件 | 说明 |
-|------|------|
-| `run.py` | 入口脚本，处理路径编码 |
-| `vision_analyze.py` | 核心：调用 MiMo V2.5 Vision API |
-| `requirements.txt` | Python 依赖 |
-| `SKILL.md` | 本文件 |
-
-## 常见场景提示词示例
-
-| 场景 | 提示词 |
-|------|--------|
-| 错误截图分析 | `请分析这个错误截图，提取错误信息、错误码、堆栈，并给出修复建议` |
-| UI 还原 | `请根据这个 UI 截图，生成 React + Tailwind CSS 代码` |
-| OCR 提取 | `请精确提取图片中的所有文字，保持原始格式` |
-| 图表提取 | `请提取这个图表的所有数据，用表格形式输出` |
+- Python 3.9+ / `pip install httpx`
+- 环境变量 `MIMO_API_KEY`（存储在 LobeHub 凭据中）
