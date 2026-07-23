@@ -1,0 +1,17 @@
+# Environment files (contains API keys)
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Temp files
+_img_path.txt
+result.txt
+*_debug.py
+*_test.py
+
+# OS
+Thumbs.db
+.DS_Store
