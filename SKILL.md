@@ -1,3 +1,16 @@
+---
+name: mimo-vision
+description: 使用小米 MiMo V2.5 Vision API 分析图片，让纯文本模型也能看图。支持截图分析、OCR、错误截图解析、UI 设计稿分析。
+version: 1.1.0
+license: MIT
+tags:
+  - vision
+  - image
+  - mimo
+  - ocr
+  - xiaomi
+---
+
 # MiMo Vision - 图片识别 Skill
 
 > 使用小米 MiMo V2.5 Vision API 分析图片，让纯文本模型也能看图
