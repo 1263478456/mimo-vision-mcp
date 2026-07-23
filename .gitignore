@@ -9,8 +9,10 @@ __pycache__/
 # Temp files
 _img_path.txt
 result.txt
+_result.txt
 *_debug.py
 *_test.py
+*_analyze.py
 
 # OS
 Thumbs.db
