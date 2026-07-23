@@ -1,9 +1,11 @@
 ---
-name: mimo-vision
+identifier: mimo-vision
+name: MiMo Vision
 description: 使用小米 MiMo V2.5 Vision API 分析图片，让纯文本模型也能看图
-version: 1.1.1
+version: 1.1.2
 author: lyb69177116
 license: MIT
+repository: https://github.com/1263478456/mimo-vision
 tags:
   - vision
   - image
